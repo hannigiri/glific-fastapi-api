@@ -15,28 +15,31 @@ SCOPES = [
 ]
 
 # =========================
-# GOOGLE AUTH (RAILWAY SAFE)
+# =========================
+# GOOGLE AUTH (SAFE FOR LOCAL + RAILWAY)
 # =========================
 sheet = None
 
-try:
-    # Load service account from ENV variable
-    service_account_info = json.loads(
-        os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"]
-    )
+service_account_json = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
 
-    creds = Credentials.from_service_account_info(
-        service_account_info,
-        scopes=SCOPES
-    )
+if service_account_json:
+    try:
+        service_account_info = json.loads(service_account_json)
 
-    client = gspread.authorize(creds)
-    sheet = client.open(SPREADSHEET_NAME).sheet1
+        creds = Credentials.from_service_account_info(
+            service_account_info,
+            scopes=SCOPES
+        )
 
-    print("✅ Google Sheet connected successfully")
+        client = gspread.authorize(creds)
+        sheet = client.open(SPREADSHEET_NAME).sheet1
 
-except Exception as e:
-    print("❌ Google Sheet connection failed:", e)
+        print("✅ Google Sheet connected successfully")
+
+    except Exception as e:
+        print("❌ Google Sheet connection failed:", e)
+else:
+    print("⚠️ GOOGLE_SERVICE_ACCOUNT_JSON not set. Running without Google Sheets.")
 
 # =========================
 # FASTAPI APP
